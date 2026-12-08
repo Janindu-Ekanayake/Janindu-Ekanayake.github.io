@@ -1,0 +1,3123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Janindu Ekanayake | 3D Portfolio</title>
+  <meta name="description" content="Janindu Ekanayake, software developer building mobile and web applications." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js" defer></script>
+  <style>
+    :root {
+      --bg-0: #050510;
+      --bg-1: #070a1a;
+      --ink: #e8f4ff;
+      --muted: #93a7c4;
+      --soft: #5e7191;
+      --blue: #00aaff;
+      --blue-deep: #0066cc;
+      --cyan: #00ffcc;
+      --teal: #00d4ff;
+      --line: rgba(0, 170, 255, 0.22);
+      --panel: rgba(10, 18, 38, 0.55);
+      --glow-blue: 0 0 18px rgba(0, 170, 255, 0.35), 0 0 44px rgba(0, 170, 255, 0.12);
+      --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-0);
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 600px at 80% -10%, rgba(0, 102, 204, 0.18), transparent 60%),
+        radial-gradient(900px 540px at 8% 30%, rgba(0, 212, 255, 0.08), transparent 55%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1) 55%, var(--bg-0));
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(0, 170, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 170, 255, 0.05) 1px, transparent 1px);
+      background-size: 70px 70px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 80%);
+    }
+
+    /* faint horizontal scan lines across the whole page */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg,
+          rgba(0, 212, 255, 0.022) 0px,
+          rgba(0, 212, 255, 0.022) 1px,
+          transparent 1px,
+          transparent 4px);
+      opacity: 0.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    ::selection {
+      color: #021018;
+      background: var(--cyan);
+    }
+
+    #bg3d {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #net-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      padding-left: 96px;
+      animation: page-enter 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes page-enter {
+      from {
+        opacity: 0;
+        transform: scale(1.05);
+        filter: blur(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .container {
+      width: min(1240px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ============ SIDE NAV ============ */
+    .side-nav {
+      position: fixed;
+      top: 50%;
+      left: 18px;
+      z-index: 30;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 66px;
+      padding: 16px 0;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(5, 5, 16, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow:
+        0 18px 60px rgba(0, 0, 0, 0.45),
+        0 0 28px rgba(0, 170, 255, 0.12),
+        inset 0 0 22px rgba(0, 170, 255, 0.04);
+    }
+
+    .side-logo {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    .side-logo svg {
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.5));
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    .side-logo:hover svg {
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 14px rgba(0, 212, 255, 0.85));
+    }
+
+    .side-sep {
+      width: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.55), transparent);
+    }
+
+    .side-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      list-style: none;
+    }
+
+    .side-links a,
+    .side-socials a {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      color: var(--muted);
+      transition: color 0.22s ease, border-color 0.22s ease, background 0.22s ease,
+        box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .side-links a svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .side-links a:hover,
+    .side-socials a:hover {
+      color: var(--teal);
+      transform: translateX(3px);
+      border-color: rgba(0, 212, 255, 0.4);
+      background: rgba(0, 170, 255, 0.1);
+      box-shadow: 0 0 14px rgba(0, 170, 255, 0.3);
+    }
+
+    .side-links a.active {
+      color: #021018;
+      border-color: rgba(0, 212, 255, 0.85);
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.55);
+    }
+
+    .side-links a::after,
+    .side-socials a::after {
+      content: attr(data-label);
+      position: absolute;
+      left: calc(100% + 14px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-6px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 6px 12px;
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      border-radius: 6px;
+      background: rgba(5, 5, 16, 0.92);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      white-space: nowrap;
+      box-shadow: 0 0 18px rgba(0, 170, 255, 0.25);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .side-links a:hover::after,
+    .side-socials a:hover::after {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .side-socials {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .side-socials img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      filter: brightness(0) invert(0.72);
+      transition: filter 0.22s ease;
+    }
+
+    .side-socials a:hover img {
+      filter: brightness(0) invert(1) drop-shadow(0 0 6px rgba(0, 212, 255, 0.85));
+    }
+
+    /* ============ HUD HELPERS ============ */
+    .hud-card {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(150deg, rgba(0, 170, 255, 0.08), rgba(10, 18, 38, 0.45) 45%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(0, 170, 255, 0.04);
+    }
+
+    .corner-brackets::before,
+    .corner-brackets::after,
+    .corner-brackets .cb::before,
+    .corner-brackets .cb::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--teal);
+      opacity: 0.85;
+      pointer-events: none;
+      filter: drop-shadow(0 0 5px rgba(0, 212, 255, 0.6));
+    }
+
+    .corner-brackets::before {
+      top: -2px;
+      left: -2px;
+      border-right: 0;
+      border-bottom: 0;
+      border-top-left-radius: 4px;
+    }
+
+    .corner-brackets::after {
+      top: -2px;
+      right: -2px;
+      border-left: 0;
+      border-bottom: 0;
+      border-top-right-radius: 4px;
+    }
+
+    .corner-brackets .cb::before {
+      bottom: -2px;
+      left: -2px;
+      border-right: 0;
+      border-top: 0;
+      border-bottom-left-radius: 4px;
+    }
+
+    .corner-brackets .cb::after {
+      bottom: -2px;
+      right: -2px;
+      border-left: 0;
+      border-top: 0;
+      border-bottom-right-radius: 4px;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+    }
+
+    .eyebrow::before {
+      content: "// ";
+      color: var(--blue);
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 40px;
+      line-height: 1.12;
+      letter-spacing: 1px;
+      font-weight: 800;
+    }
+
+    section {
+      position: relative;
+      padding: 100px 0;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(280px, 0.5fr);
+      gap: 36px;
+      align-items: end;
+      margin-bottom: 44px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    /* ============ HERO ============ */
+    .hero {
+      min-height: 100svh;
+      padding: 80px 0 70px;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      padding: 0 16px;
+      border: 1px solid rgba(0, 255, 204, 0.35);
+      border-radius: 999px;
+      background: rgba(0, 255, 204, 0.07);
+      color: var(--cyan);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 0 5px rgba(0, 255, 204, 0.14), 0 0 10px var(--cyan);
+      animation: blink 2.2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .hero-name {
+      margin-top: 26px;
+      font-family: var(--font-display);
+      font-size: clamp(34px, 6.2vw, 68px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      line-height: 1.05;
+      text-transform: uppercase;
+      color: transparent;
+      background: linear-gradient(120deg, #e8f4ff 10%, var(--teal) 45%, var(--blue) 65%, var(--cyan) 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 0 24px rgba(0, 170, 255, 0.25));
+    }
+
+    .hero-tagline {
+      margin-top: 14px;
+      font-family: var(--font-display);
+      font-size: clamp(15px, 2.4vw, 22px);
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--ink);
+    }
+
+    .hero-tagline span {
+      color: transparent;
+      background: linear-gradient(120deg, var(--cyan), var(--teal));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .type-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      margin-top: 18px;
+      padding: 0 16px;
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      border-radius: 6px;
+      background: rgba(0, 102, 204, 0.12);
+      color: var(--teal);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      box-shadow: var(--glow-blue);
+    }
+
+    .type-line span {
+      border-right: 2px solid currentColor;
+      padding-right: 4px;
+    }
+
+    /* ---- hologram composition ---- */
+    .hero-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(300px, 480px) minmax(220px, 1fr);
+      gap: 26px;
+      align-items: center;
+      margin-top: 36px;
+    }
+
+    .holo-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 540px;
+      perspective: 1100px;
+    }
+
+    .radar-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 440px;
+      height: 440px;
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: radar-pulse 3.6s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .radar-ring.r2 {
+      animation-delay: 1.2s;
+    }
+
+    .radar-ring.r3 {
+      animation-delay: 2.4s;
+    }
+
+    @keyframes radar-pulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0.66);
+        opacity: 0.85;
+      }
+
+      100% {
+        transform: translate(-50%, -50%) scale(1.28);
+        opacity: 0;
+      }
+    }
+
+    .holo-spin-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 460px;
+      height: 460px;
+      transform: translate(-50%, -50%);
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .holo-orbit {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 170, 255, 0.55);
+      box-shadow: 0 0 22px rgba(0, 170, 255, 0.18) inset;
+      animation: orbit-spin 14s linear infinite;
+    }
+
+    .holo-orbit.o2 {
+      inset: 34px;
+      border-color: rgba(0, 255, 204, 0.4);
+      animation: orbit-spin-rev 19s linear infinite;
+    }
+
+    @keyframes orbit-spin {
+      from {
+        transform: rotateX(72deg) rotateZ(0deg);
+      }
+
+      to {
+        transform: rotateX(72deg) rotateZ(360deg);
+      }
+    }
+
+    @keyframes orbit-spin-rev {
+      from {
+        transform: rotateX(66deg) rotateZ(360deg);
+      }
+
+      to {
+        transform: rotateX(66deg) rotateZ(0deg);
+      }
+    }
+
+    .holo-frame {
+      position: relative;
+      z-index: 3;
+      width: min(400px, 90%);
+      aspect-ratio: 3 / 4;
+      display: grid;
+      place-items: center;
+      will-change: transform;
+    }
+
+    @keyframes holo-float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .holo-frame::before {
+      content: "";
+      position: absolute;
+      inset: 4% 2.5%;
+      z-index: -1;
+      clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+      border: 1px solid rgba(0, 170, 255, 0.45);
+      background:
+        linear-gradient(rgba(0, 170, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 170, 255, 0.07) 1px, transparent 1px),
+        radial-gradient(circle at 50% 40%, rgba(0, 102, 204, 0.22), rgba(5, 5, 16, 0.2) 70%);
+      background-size: 26px 26px, 26px 26px, 100% 100%;
+      box-shadow: 0 0 50px rgba(0, 170, 255, 0.25) inset;
+    }
+
+    .holo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      filter: saturate(1.05) contrast(1.05) drop-shadow(0 0 13px rgba(0, 212, 255, 0.27)) drop-shadow(0 0 29px rgba(0, 170, 255, 0.17)) drop-shadow(0 24px 46px rgba(0, 0, 0, 0.5));
+      animation: holo-float 7s ease-in-out infinite;
+    }
+
+    .holo-wire {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .holo-wire polygon,
+    .holo-wire line {
+      fill: none;
+      stroke: rgba(0, 212, 255, 0.55);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+      filter: drop-shadow(0 0 4px rgba(0, 212, 255, 0.7));
+    }
+
+    .holo-wire .dim {
+      stroke: rgba(0, 170, 255, 0.25);
+    }
+
+    .holo-base {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      width: 320px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 212, 255, 0.4), transparent 70%);
+      filter: blur(10px);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    /* ---- hero info cards ---- */
+    .hero-cards {
+      display: grid;
+      grid-auto-rows: 1fr;
+      gap: 22px;
+      z-index: 5;
+      will-change: transform;
+    }
+
+    .info-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px 18px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .info-card:hover {
+      border-color: rgba(0, 212, 255, 0.65);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35), 0 0 26px rgba(0, 170, 255, 0.28), inset 0 0 24px rgba(0, 170, 255, 0.08);
+    }
+
+    .info-card .panel-tag {
+      color: var(--soft);
+      font-family: var(--font-display);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .info-card h3 {
+      margin-top: 6px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--ink);
+    }
+
+    .info-card p {
+      flex-grow: 1;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .view-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      margin-top: 10px;
+      padding: 0 12px;
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      border-radius: 4px;
+      color: var(--teal);
+      background: rgba(0, 170, 255, 0.07);
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      transition: background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .view-more::after {
+      content: "›";
+      font-size: 14px;
+      transition: transform 0.22s ease;
+    }
+
+    .view-more:hover {
+      color: var(--cyan);
+      border-color: rgba(0, 255, 204, 0.6);
+      background: rgba(0, 212, 255, 0.14);
+      box-shadow: 0 0 16px rgba(0, 212, 255, 0.45);
+    }
+
+    .view-more:hover::after {
+      transform: translateX(4px);
+    }
+
+    /* ---- holographic nameplate ---- */
+    .holo-nameplate {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      z-index: 6;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 10px 28px;
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      border-radius: 6px;
+      background: linear-gradient(150deg, rgba(0, 170, 255, 0.12), rgba(7, 10, 26, 0.85) 60%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 22px rgba(0, 170, 255, 0.22), inset 0 0 16px rgba(0, 170, 255, 0.06);
+      white-space: nowrap;
+    }
+
+    .holo-nameplate::before,
+    .holo-nameplate::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(0, 212, 255, 0.7) 0 5px, transparent 5px 9px);
+      transform: translateY(-50%);
+    }
+
+    .holo-nameplate::before {
+      right: 100%;
+    }
+
+    .holo-nameplate::after {
+      left: 100%;
+    }
+
+    .holo-nameplate strong {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--ink);
+      text-shadow: 0 0 16px rgba(0, 212, 255, 0.65);
+    }
+
+    .holo-nameplate small {
+      font-family: var(--font-display);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: var(--teal);
+    }
+
+    /* ---- floating tech badges ---- */
+    .holo-badges {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .t-badge {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 999px;
+      background: rgba(7, 10, 26, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(232, 244, 255, 0.85);
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      box-shadow: 0 0 12px rgba(0, 170, 255, 0.15);
+      animation: badge-float 5.5s ease-in-out infinite;
+    }
+
+    .t-badge img {
+      width: 13px;
+      height: 13px;
+      object-fit: contain;
+    }
+
+    .t-badge img.inv {
+      filter: brightness(0) invert(1);
+      opacity: 0.9;
+    }
+
+    @keyframes badge-float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .t-badge.b1 {
+      top: 11%;
+      left: 1%;
+    }
+
+    .t-badge.b2 {
+      top: 24%;
+      right: -2%;
+      animation-delay: 0.8s;
+      animation-duration: 6.2s;
+    }
+
+    .t-badge.b3 {
+      top: 47%;
+      left: -5%;
+      animation-delay: 1.6s;
+    }
+
+    .t-badge.b4 {
+      top: 58%;
+      right: -4%;
+      animation-delay: 2.4s;
+      animation-duration: 6.6s;
+    }
+
+    .t-badge.b5 {
+      top: 78%;
+      left: 3%;
+      animation-delay: 1.1s;
+      animation-duration: 5.8s;
+    }
+
+    .t-badge.b6 {
+      top: 73%;
+      right: 5%;
+      animation-delay: 3s;
+    }
+
+    /* dashed HUD connector lines from cards toward the photo */
+    .hero-cards.left .info-card::before,
+    .hero-cards.right .info-card::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 58px;
+      height: 2px;
+      background: repeating-linear-gradient(90deg,
+          rgba(0, 212, 255, 0.6) 0 6px,
+          transparent 6px 12px);
+      pointer-events: none;
+      animation: dash-flow 1.2s linear infinite;
+    }
+
+    .hero-cards.left .info-card::before {
+      left: 100%;
+    }
+
+    .hero-cards.right .info-card::before {
+      right: 100%;
+    }
+
+    .hero-cards.left .info-card::after,
+    .hero-cards.right .info-card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
+      transform: translateY(-54%);
+      pointer-events: none;
+    }
+
+    .hero-cards.left .info-card::after {
+      left: calc(100% + 54px);
+    }
+
+    .hero-cards.right .info-card::after {
+      right: calc(100% + 54px);
+    }
+
+    @keyframes dash-flow {
+      from {
+        background-position-x: 0;
+      }
+
+      to {
+        background-position-x: 12px;
+      }
+    }
+
+    .hero-sub {
+      max-width: 760px;
+      margin: 18px auto 0;
+      text-align: center;
+      color: rgba(232, 244, 255, 0.82);
+      font-size: 19px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 26px;
+      border: 1px solid rgba(0, 212, 255, 0.7);
+      border-radius: 6px;
+      color: #021018;
+      background: linear-gradient(120deg, var(--teal), var(--blue));
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(0, 170, 255, 0.4);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 38px rgba(0, 212, 255, 0.6);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 26px;
+      border: 1px solid rgba(0, 255, 204, 0.45);
+      border-radius: 6px;
+      background: rgba(0, 255, 204, 0.05);
+      color: var(--cyan);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(0, 255, 204, 0.1);
+      box-shadow: 0 0 22px rgba(0, 255, 204, 0.3);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 720px;
+      margin: 38px auto 0;
+    }
+
+    .metric {
+      min-height: 96px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .metric strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--teal);
+      text-shadow: 0 0 18px rgba(0, 212, 255, 0.5);
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .hero-location {
+      margin-top: 26px;
+      text-align: center;
+      color: var(--soft);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .hero-location::before {
+      content: "◉ ";
+      color: var(--cyan);
+    }
+
+    /* ============ PROJECTS ============ */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .project-card {
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .project-card:hover {
+      border-color: rgba(0, 212, 255, 0.6);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45), 0 0 40px rgba(0, 170, 255, 0.18);
+    }
+
+    .project-media {
+      position: relative;
+      height: 200px;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        linear-gradient(135deg, rgba(0, 170, 255, 0.16), transparent 50%),
+        linear-gradient(225deg, rgba(0, 255, 204, 0.1), transparent 55%);
+      border-bottom: 1px solid var(--line);
+      transform: translateZ(28px);
+    }
+
+    .project-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 48%, rgba(0, 212, 255, 0.1) 50%, transparent 52%);
+      background-size: 100% 220%;
+      animation: scan 4.5s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      from {
+        background-position-y: -120%;
+      }
+
+      to {
+        background-position-y: 120%;
+      }
+    }
+
+    .project-media img {
+      width: 116px;
+      height: 116px;
+      object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      box-shadow: 0 0 26px rgba(0, 170, 255, 0.3), 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .project-body {
+      flex: 1;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      transform: translateZ(18px);
+    }
+
+    .project-kicker {
+      color: var(--cyan);
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    .project-card h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .project-card .project-body > p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 22px;
+    }
+
+    .tags span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      padding: 0 10px;
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      border-radius: 4px;
+      background: rgba(0, 102, 204, 0.12);
+      color: rgba(232, 244, 255, 0.85);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tags img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    .tags img.inv {
+      filter: brightness(0) invert(1);
+      opacity: 0.92;
+    }
+
+    /* ============ SKILLS (HEX GRID) ============ */
+    .hex-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      margin-top: 10px;
+    }
+
+    .hex-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .hex-row + .hex-row {
+      margin-top: -28px;
+    }
+
+    .hex {
+      width: 158px;
+      height: 178px;
+      perspective: 800px;
+    }
+
+    .hex-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.34, 1.3, 0.5, 1);
+    }
+
+    .hex:hover .hex-inner,
+    .hex:focus-within .hex-inner {
+      transform: rotateY(180deg);
+    }
+
+    .hex-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px;
+      text-align: center;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background:
+        linear-gradient(160deg, rgba(0, 170, 255, 0.14), rgba(7, 10, 26, 0.85) 60%);
+      border: 1px solid rgba(0, 170, 255, 0.3);
+      transition: filter 0.3s ease;
+    }
+
+    .hex:hover .hex-face {
+      filter: drop-shadow(0 0 16px rgba(0, 170, 255, 0.5));
+    }
+
+    .hex-face.back {
+      transform: rotateY(180deg);
+      background:
+        linear-gradient(160deg, rgba(0, 255, 204, 0.16), rgba(7, 10, 26, 0.9) 65%);
+    }
+
+    .hex-face img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.4));
+    }
+
+    .hex-face img.inv {
+      filter: brightness(0) invert(1) drop-shadow(0 0 10px rgba(0, 212, 255, 0.4));
+    }
+
+    .hex-face strong {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--ink);
+    }
+
+    .hex-face.back strong {
+      color: var(--cyan);
+    }
+
+    .hex-face.back p {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .skill-chip-rail {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 940px;
+      margin: 48px auto 0;
+    }
+
+    .skill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 13px;
+      border: 1px solid rgba(0, 170, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(0, 102, 204, 0.1);
+      color: rgba(232, 244, 255, 0.85);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .skill-chip img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+    }
+
+    .skill-chip img.inv {
+      filter: brightness(0) invert(1);
+      opacity: 0.92;
+    }
+
+    /* ============ ABOUT ============ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .about-main {
+      padding: 34px;
+    }
+
+    .about-avatar {
+      width: 118px;
+      height: 118px;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      background: radial-gradient(circle at 50% 30%, rgba(0, 102, 204, 0.35), rgba(5, 5, 16, 0.65) 75%);
+      overflow: hidden;
+      box-shadow: 0 0 26px rgba(0, 170, 255, 0.4), inset 0 0 18px rgba(0, 170, 255, 0.15);
+      animation: holo-float 6s ease-in-out infinite;
+    }
+
+    .about-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .about-main h2 {
+      font-size: 32px;
+    }
+
+    .about-main p {
+      color: var(--muted);
+      font-size: 16.5px;
+      line-height: 1.8;
+      margin-top: 18px;
+    }
+
+    .skill-bars {
+      margin-top: 28px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .skill-bar label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--ink);
+    }
+
+    .skill-bar label b {
+      color: var(--teal);
+    }
+
+    .bar-track {
+      height: 6px;
+      margin-top: 7px;
+      border-radius: 999px;
+      background: rgba(0, 170, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue-deep), var(--teal), var(--cyan));
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.6);
+      transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .about-radar {
+      display: grid;
+      place-items: center;
+      padding: 30px;
+    }
+
+    .about-radar canvas {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+    }
+
+    .radar-caption {
+      margin-top: 14px;
+      color: var(--soft);
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* ============ TIMELINE / CERTS ============ */
+    .vtimeline {
+      position: relative;
+      max-width: 860px;
+      margin: 0 auto;
+      padding-left: 42px;
+    }
+
+    .vtimeline::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 14px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--teal), var(--blue-deep) 50%, var(--cyan));
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.5);
+    }
+
+    .vt-item {
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .vt-item::before {
+      content: "";
+      position: absolute;
+      top: 26px;
+      left: -34px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      background: var(--bg-0);
+      box-shadow: 0 0 10px rgba(0, 212, 255, 0.8);
+      animation: node-pulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes node-pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 8px rgba(0, 212, 255, 0.7);
+      }
+
+      50% {
+        box-shadow: 0 0 18px rgba(0, 212, 255, 1);
+      }
+    }
+
+    .vt-card {
+      padding: 24px 26px;
+    }
+
+    .vt-date {
+      color: var(--cyan);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .vt-card h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.25;
+    }
+
+    .vt-card p {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* ============ ACHIEVEMENTS & CERTIFICATIONS ============ */
+    .certs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .cert-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+    }
+
+    .cert-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0, 212, 255, 0.6);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45), 0 0 40px rgba(0, 170, 255, 0.18);
+    }
+
+    .cert-media {
+      position: relative;
+      border-bottom: 1px solid var(--line);
+      background: rgba(2, 4, 12, 0.5);
+    }
+
+    .cert-media img {
+      width: 100%;
+      aspect-ratio: 16 / 11;
+      object-fit: contain;
+      padding: 14px;
+    }
+
+    .cert-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 48%, rgba(0, 212, 255, 0.08) 50%, transparent 52%);
+      background-size: 100% 220%;
+      animation: scan 5s linear infinite;
+      pointer-events: none;
+    }
+
+    .cert-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 24px 24px;
+    }
+
+    .cert-award {
+      color: var(--cyan);
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    .cert-card h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.3;
+    }
+
+    .cert-date {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .cert-date::before {
+      content: "◈ ";
+      color: var(--teal);
+    }
+
+    .cert-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: fit-content;
+      min-height: 42px;
+      margin-top: 18px;
+      padding: 0 20px;
+      border: 1px solid rgba(0, 212, 255, 0.5);
+      border-radius: 6px;
+      color: var(--teal);
+      background: rgba(0, 170, 255, 0.07);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .cert-btn::after {
+      content: "↗";
+      font-size: 13px;
+    }
+
+    .cert-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(0, 212, 255, 0.14);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.4);
+    }
+
+    @media (max-width: 760px) {
+      .certs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ============ CONTACT ============ */
+    .contact-card {
+      padding: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(300px, 0.8fr);
+      gap: 0;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .contact-info {
+      padding: 40px;
+    }
+
+    .contact-info h2 {
+      font-size: 36px;
+    }
+
+    .contact-info > p {
+      color: var(--muted);
+      margin-top: 16px;
+      max-width: 540px;
+      font-size: 16.5px;
+      line-height: 1.7;
+    }
+
+    .contact-links {
+      display: grid;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .contact-link {
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 16px;
+      border: 1px solid rgba(0, 170, 255, 0.25);
+      border-radius: 6px;
+      background: rgba(0, 102, 204, 0.08);
+      color: var(--ink);
+      font-weight: 600;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .contact-link:hover {
+      border-color: rgba(0, 212, 255, 0.6);
+      box-shadow: 0 0 16px rgba(0, 170, 255, 0.25);
+    }
+
+    .contact-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .contact-link img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+
+    .contact-link img.inv {
+      filter: brightness(0) invert(1);
+      opacity: 0.92;
+    }
+
+    .contact-link > span:last-child {
+      color: var(--muted);
+      font-size: 13.5px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .terminal {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--line);
+      background: rgba(2, 4, 12, 0.75);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(0, 170, 255, 0.06);
+    }
+
+    .terminal-bar i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 170, 255, 0.35);
+    }
+
+    .terminal-bar i:first-child {
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 255, 204, 0.7);
+    }
+
+    .terminal-bar span {
+      margin-left: 8px;
+      color: var(--soft);
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .contact-form {
+      flex: 1;
+      display: grid;
+      gap: 14px;
+      padding: 26px;
+      align-content: start;
+    }
+
+    .contact-form label {
+      display: block;
+      color: var(--teal);
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .contact-form label::before {
+      content: "> ";
+      color: var(--cyan);
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      border: 1px solid rgba(0, 170, 255, 0.28);
+      border-radius: 6px;
+      background: rgba(5, 5, 16, 0.7);
+      color: var(--ink);
+      outline: 0;
+      padding: 13px 14px;
+      font-size: 16px;
+      resize: vertical;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .contact-form textarea {
+      min-height: 130px;
+    }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.18), 0 0 18px rgba(0, 170, 255, 0.35);
+    }
+
+    .send-btn {
+      animation: send-pulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes send-pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 18px rgba(0, 170, 255, 0.35);
+      }
+
+      50% {
+        box-shadow: 0 0 36px rgba(0, 212, 255, 0.65);
+      }
+    }
+
+    .form-note {
+      display: none;
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: 36px 0 46px;
+      border-top: 1px solid rgba(0, 170, 255, 0.12);
+      color: var(--soft);
+      text-align: center;
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 1080px) {
+      .hero-stage {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .hero-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .hero-cards.left {
+        order: 2;
+      }
+
+      .holo-stage {
+        order: 1;
+        min-height: 500px;
+      }
+
+      .hero-cards.right {
+        order: 3;
+      }
+
+      .hero-cards.left .info-card::before,
+      .hero-cards.right .info-card::before,
+      .hero-cards.left .info-card::after,
+      .hero-cards.right .info-card::after {
+        display: none;
+      }
+
+      .holo-badges {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-content: start;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .t-badge {
+        position: static;
+        animation: none;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .about-grid,
+      .section-head,
+      .contact-card {
+        grid-template-columns: 1fr;
+      }
+
+      .terminal {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .container {
+        width: min(100% - 32px, 1240px);
+      }
+
+      .page {
+        padding-left: 0;
+      }
+
+      .side-nav {
+        top: auto;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        flex-direction: row;
+        width: auto;
+        max-width: calc(100vw - 20px);
+        padding: 7px 14px;
+        gap: 8px;
+      }
+
+      .side-logo,
+      .side-sep,
+      .side-socials {
+        display: none;
+      }
+
+      .side-links {
+        flex-direction: row;
+        gap: 3px;
+      }
+
+      .side-links a {
+        width: 40px;
+        height: 40px;
+      }
+
+      .side-links a:hover {
+        transform: translateY(-3px);
+      }
+
+      .side-links a::after {
+        left: 50%;
+        top: auto;
+        bottom: calc(100% + 12px);
+        transform: translateX(-50%) translateY(5px);
+      }
+
+      .side-links a:hover::after {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      footer {
+        padding-bottom: 86px;
+      }
+
+      .hero {
+        padding: 70px 0 56px;
+      }
+
+      .hero-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .holo-stage {
+        min-height: 430px;
+      }
+
+      .radar-ring {
+        width: 320px;
+        height: 320px;
+      }
+
+      .holo-spin-wrap {
+        width: 330px;
+        height: 330px;
+      }
+
+      .holo-frame {
+        width: min(300px, 90%);
+      }
+
+      .holo-nameplate {
+        padding: 8px 18px;
+      }
+
+      .holo-nameplate strong {
+        font-size: 13px;
+        letter-spacing: 2px;
+      }
+
+      .holo-nameplate small {
+        font-size: 8px;
+        letter-spacing: 3px;
+      }
+
+      .hero-sub {
+        font-size: 17px;
+      }
+
+      .hero-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      section {
+        padding: 72px 0;
+      }
+
+      h2 {
+        font-size: 28px;
+      }
+
+      .contact-info {
+        padding: 26px;
+      }
+
+      .hex {
+        width: 128px;
+        height: 146px;
+      }
+
+      .hex-row {
+        gap: 10px;
+      }
+
+      .hex-row + .hex-row {
+        margin-top: 10px;
+      }
+
+      .vtimeline {
+        padding-left: 34px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      .page {
+        animation: none;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .radar-ring,
+      .holo-orbit,
+      .holo-frame img,
+      .t-badge,
+      .about-avatar,
+      .send-btn,
+      .project-media::after,
+      .status-pill::before,
+      .vt-item::before {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+  <canvas id="net-canvas" aria-hidden="true"></canvas>
+
+  <nav class="side-nav" aria-label="Primary navigation">
+      <a class="side-logo" href="#home" aria-label="Janindu Ekanayake home">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="3" y="3" width="34" height="34" rx="6" stroke="#00d4ff" stroke-width="1.5" />
+          <path d="M10 20h6m8 0h6M20 10v6m0 8v6" stroke="#00aaff" stroke-width="1.2" />
+          <circle cx="20" cy="20" r="4.5" stroke="#00ffcc" stroke-width="1.5" />
+          <circle cx="10" cy="20" r="1.6" fill="#00d4ff" />
+          <circle cx="30" cy="20" r="1.6" fill="#00d4ff" />
+          <circle cx="20" cy="10" r="1.6" fill="#00ffcc" />
+          <circle cx="20" cy="30" r="1.6" fill="#00ffcc" />
+          <text x="20" y="23.5" text-anchor="middle" fill="#e8f4ff" font-family="Orbitron, sans-serif"
+            font-size="8" font-weight="800">JE</text>
+        </svg>
+      </a>
+      <span class="side-sep" aria-hidden="true"></span>
+      <ul class="side-links">
+        <li>
+          <a href="#home" data-label="HOME" aria-label="Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#projects" data-label="PROJECTS" aria-label="Projects">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2.4h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <path d="M3 11h18" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#skills" data-label="SKILLS" aria-label="Skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z" />
+              <path d="M12 8.2l3.3 1.9v3.8L12 15.8l-3.3-1.9v-3.8z" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#about" data-label="ABOUT" aria-label="About">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4.5 21c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#certifications" data-label="JOURNEY" aria-label="Journey">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 21V4" />
+              <path d="M6 4h11.5l-3 4.5 3 4.5H6" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#achievements" data-label="CERTIFICATES" aria-label="Certificates">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="9" r="5" />
+              <path d="M8.8 13 7.2 21l4.8-2.8L16.8 21l-1.6-8" />
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="#contact" data-label="CONTACT" aria-label="Contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3 7.5 9 6 9-6" />
+            </svg>
+          </a>
+        </li>
+      </ul>
+      <span class="side-sep" aria-hidden="true"></span>
+      <div class="side-socials">
+        <a href="https://github.com/Janindu-Ekanayake" target="_blank" rel="noopener" data-label="GITHUB" aria-label="GitHub">
+          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="" />
+        </a>
+        <a href="https://linkedin.com/in/janinduekanayake" target="_blank" rel="noopener" data-label="LINKEDIN" aria-label="LinkedIn">
+          <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/linkedin.svg" alt="" />
+        </a>
+        <a href="mailto:janinduekanayaka@gmail.com" data-label="EMAIL" aria-label="Email">
+          <img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/gmail.svg" alt="" />
+        </a>
+      </div>
+  </nav>
+
+  <div class="page">
+    <header class="hero" id="home">
+      <div class="container">
+        <div class="hero-top">
+          <div class="status-pill">Open to internships and junior roles</div>
+          <h1 class="hero-name">Janindu Ekanayake</h1>
+          <div class="hero-tagline">I build <span>mobile and web</span> products that feel alive.</div>
+          <div class="type-line">&gt; <span id="typewriter">Flutter Developer</span></div>
+        </div>
+
+        <div class="hero-stage">
+          <div class="hero-cards left" aria-label="Focus areas">
+            <div class="info-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="panel-tag">MODULE_01</div>
+              <h3>Mobile Development</h3>
+              <p>Cross-platform apps with smooth, native-feeling interfaces.</p>
+              <a class="view-more" href="#projects">VIEW MORE</a>
+            </div>
+            <div class="info-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="panel-tag">MODULE_02</div>
+              <h3>Full Stack</h3>
+              <p>From interface to backend foundations and data layers.</p>
+              <a class="view-more" href="#skills">VIEW MORE</a>
+            </div>
+            <div class="info-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="panel-tag">MODULE_03</div>
+              <h3>Healthcare Tech</h3>
+              <p>Screening platforms built for real-world health impact.</p>
+              <a class="view-more" href="#projects">VIEW MORE</a>
+            </div>
+          </div>
+
+          <div class="holo-stage" aria-label="Portrait of Janindu Ekanayake">
+            <div class="radar-ring"></div>
+            <div class="radar-ring r2"></div>
+            <div class="radar-ring r3"></div>
+            <div class="holo-spin-wrap" aria-hidden="true">
+              <div class="holo-orbit"></div>
+              <div class="holo-orbit o2"></div>
+            </div>
+            <div class="holo-frame">
+              <img src="Images/janindu-cutout.png" alt="Janindu Ekanayake" />
+              <svg class="holo-wire" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+                <polygon points="150,8 282,104 282,296 150,392 18,296 18,104" />
+                <polygon class="dim" points="150,32 258,116 258,284 150,368 42,284 42,116" />
+                <line class="dim" x1="150" y1="8" x2="150" y2="32" />
+                <line class="dim" x1="282" y1="104" x2="258" y2="116" />
+                <line class="dim" x1="282" y1="296" x2="258" y2="284" />
+                <line class="dim" x1="150" y1="392" x2="150" y2="368" />
+                <line class="dim" x1="18" y1="296" x2="42" y2="284" />
+                <line class="dim" x1="18" y1="104" x2="42" y2="116" />
+              </svg>
+            </div>
+            <div class="holo-badges" aria-hidden="true">
+              <span class="t-badge b1"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg" alt="" /> FLUTTER</span>
+              <span class="t-badge b2"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="" /> REACT NATIVE</span>
+              <span class="t-badge b3"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="" /> NODE.JS</span>
+              <span class="t-badge b4"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="" /> JAVA</span>
+              <span class="t-badge b5"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="" /> JAVASCRIPT</span>
+              <span class="t-badge b6"><img class="inv" src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/supabase.svg" alt="" /> SUPABASE</span>
+            </div>
+            <div class="holo-base" aria-hidden="true"></div>
+            <div class="holo-nameplate">
+              <strong>JANINDU EKANAYAKE</strong>
+              <small>SOFTWARE DEVELOPER</small>
+            </div>
+          </div>
+
+          <div class="hero-cards right" aria-label="Core technologies">
+            <div class="info-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="panel-tag">SYS_01</div>
+              <h3>React Native</h3>
+              <p>Mobile apps with TypeScript and Expo tooling.</p>
+              <a class="view-more" href="#skills">VIEW MORE</a>
+            </div>
+            <div class="info-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="panel-tag">SYS_02</div>
+              <h3>Node.js / Express</h3>
+              <p>API services and backend foundations that scale.</p>
+              <a class="view-more" href="#skills">VIEW MORE</a>
+            </div>
+            <div class="info-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="panel-tag">SYS_03</div>
+              <h3>AI Integration</h3>
+              <p>Backend foundations ready for future AI workflows.</p>
+              <a class="view-more" href="#about">VIEW MORE</a>
+            </div>
+          </div>
+        </div>
+
+        <p class="hero-sub">
+          I'm Janindu Ekanayake, a software developer from Sri Lanka creating modern apps, sharp interfaces, and
+          useful digital products with Flutter, web technologies, and Firebase.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="#projects">See My Work</a>
+          <a class="btn-secondary" href="#contact">Let's Connect</a>
+          <a class="btn-secondary" href="Images/documents/janindu-cv.pdf" download="Janindu-Ekanayake-CV.pdf">Download CV</a>
+        </div>
+
+        <div class="hero-metrics" aria-label="Portfolio highlights">
+          <div class="metric hud-card">
+            <strong>3+</strong>
+            <span>Featured project case studies</span>
+          </div>
+          <div class="metric hud-card">
+            <strong>12+</strong>
+            <span>Tools across mobile, web, and backend</span>
+          </div>
+          <div class="metric hud-card">
+            <strong>5+</strong>
+            <span>Events, challenges, and competitions</span>
+          </div>
+        </div>
+
+        <div class="hero-location">Kottawa, Sri Lanka</div>
+      </div>
+    </header>
+
+    <section id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Featured work</div>
+            <h2>Projects with real product energy.</h2>
+          </div>
+          <p>Each project has a clear problem, a practical solution, and a stack that shows how I build across mobile,
+            web, and backend foundations.</p>
+        </div>
+
+        <div class="projects-grid">
+          <article class="project-card hud-card corner-brackets reveal" data-tilt>
+            <span class="cb"></span>
+            <div class="project-media">
+              <img src="Images/vello.jpeg" alt="Vello app logo" />
+            </div>
+            <div class="project-body">
+              <div class="project-kicker">Finance app</div>
+              <h3>Vello</h3>
+              <p>A localized personal finance mobile app with multilingual support, OCR-powered receipt scanning, and
+                budget planning for Sri Lankan users.</p>
+              <div class="tags">
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg" alt="" /> Flutter</span>
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dart/dart-original.svg" alt="" /> Dart</span>
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" alt="" /> Firebase</span>
+                <span>OCR</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card hud-card corner-brackets reveal" data-tilt>
+            <span class="cb"></span>
+            <div class="project-media">
+              <img src="Images/aquatic.jpg" alt="Aquatic Advocates project logo" />
+            </div>
+            <div class="project-body">
+              <div class="project-kicker">Web project</div>
+              <h3>Aquatic Advocates</h3>
+              <p>A responsive marine life awareness website built with vanilla web technologies, clean structure, and a
+                visually engaging educational flow.</p>
+              <div class="tags">
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="" /> HTML</span>
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="" /> CSS</span>
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="" /> JavaScript</span>
+                <span>Team Project</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card hud-card corner-brackets reveal" data-tilt>
+            <span class="cb"></span>
+            <div class="project-media">
+              <img src="Images/oralguard-logo.jpg" alt="OralGuard LK logo" />
+            </div>
+            <div class="project-body">
+              <div class="project-kicker">Health platform</div>
+              <h3>OralGuard LK</h3>
+              <p>A multilingual screening platform for oral cancer awareness with risk scoring, clinic support, and a
+                backend foundation for future AI workflows.</p>
+              <div class="tags">
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="" /> React Native</span>
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" alt="" /> TypeScript</span>
+                <span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="" /> Node.js</span>
+                <span><img src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/supabase.svg" alt="" class="inv" /> Supabase</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Technical stack</div>
+            <h2>Tools I use to ship ideas.</h2>
+          </div>
+          <p>Focused enough to stay productive, broad enough to build complete products from interface to backend.</p>
+        </div>
+
+        <div class="hex-grid reveal">
+          <div class="hex-row">
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="" />
+                  <strong>React Native</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>MOBILE</strong>
+                  <p>Cross-platform mobile apps with Expo</p>
+                </div>
+              </div>
+            </div>
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" alt="" />
+                  <strong>TypeScript</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>LANGUAGE</strong>
+                  <p>Typed, reliable application code</p>
+                </div>
+              </div>
+            </div>
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="" />
+                  <strong>Node.js</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>BACKEND</strong>
+                  <p>Server-side JavaScript runtimes</p>
+                </div>
+              </div>
+            </div>
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img class="inv" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg" alt="" />
+                  <strong>Express</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>API</strong>
+                  <p>REST APIs and backend services</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hex-row">
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" alt="" />
+                  <strong>FastAPI</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>API</strong>
+                  <p>Fast Python web APIs</p>
+                </div>
+              </div>
+            </div>
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img class="inv" src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/supabase.svg" alt="" />
+                  <strong>Supabase</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>DATA</strong>
+                  <p>Postgres, auth, and storage</p>
+                </div>
+              </div>
+            </div>
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="" />
+                  <strong>Python</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>LANGUAGE</strong>
+                  <p>Data, automation, and scripting</p>
+                </div>
+              </div>
+            </div>
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="" />
+                  <strong>Java</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>LANGUAGE</strong>
+                  <p>Object-oriented fundamentals</p>
+                </div>
+              </div>
+            </div>
+            <div class="hex" tabindex="0">
+              <div class="hex-inner">
+                <div class="hex-face">
+                  <img class="inv" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="" />
+                  <strong>GitHub</strong>
+                </div>
+                <div class="hex-face back">
+                  <strong>WORKFLOW</strong>
+                  <p>Version control and collaboration</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="skill-chip-rail reveal" aria-label="Additional tools and strengths">
+          <span class="skill-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="" /> HTML</span>
+          <span class="skill-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="" /> CSS</span>
+          <span class="skill-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="" /> JavaScript</span>
+          <span class="skill-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg" alt="" /> Flutter</span>
+          <span class="skill-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dart/dart-original.svg" alt="" /> Dart</span>
+          <span class="skill-chip"><img class="inv" src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/expo.svg" alt="" /> Expo</span>
+          <span class="skill-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" alt="" /> Firebase</span>
+          <span class="skill-chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="" /> Git</span>
+          <span class="skill-chip">Responsive UI</span>
+          <span class="skill-chip">Animations</span>
+          <span class="skill-chip">Team Projects</span>
+          <span class="skill-chip">Problem Solving</span>
+          <span class="skill-chip">Clean UI</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container about-grid">
+        <div class="about-main hud-card corner-brackets reveal">
+          <span class="cb"></span>
+          <div class="about-avatar">
+            <img src="Images/janindu-cutout.png" alt="Janindu Ekanayake" />
+          </div>
+          <div class="eyebrow">About me</div>
+          <h2>Modern interfaces, practical code, clear outcomes.</h2>
+          <p>
+            I am studying Computer Science through the University of Westminster and IIT Sri Lanka. I enjoy building at
+            the intersection of design and engineering, where clean code meets a smooth user experience.
+          </p>
+          <p>
+            My work spans Flutter development, frontend web interfaces, Firebase, APIs, and team projects. I like
+            turning real problems into usable products that feel polished, fast, and purposeful.
+          </p>
+          <div class="skill-bars" id="skill-bars">
+            <div class="skill-bar">
+              <label>React Native <b>90%</b></label>
+              <div class="bar-track"><div class="bar-fill" data-value="90"></div></div>
+            </div>
+            <div class="skill-bar">
+              <label>Node.js / Express <b>85%</b></label>
+              <div class="bar-track"><div class="bar-fill" data-value="85"></div></div>
+            </div>
+            <div class="skill-bar">
+              <label>TypeScript <b>85%</b></label>
+              <div class="bar-track"><div class="bar-fill" data-value="85"></div></div>
+            </div>
+            <div class="skill-bar">
+              <label>Python <b>78%</b></label>
+              <div class="bar-track"><div class="bar-fill" data-value="78"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-radar hud-card corner-brackets reveal">
+          <span class="cb"></span>
+          <div>
+            <canvas id="radar-chart" width="420" height="420" aria-label="Skill radar chart"></canvas>
+            <div class="radar-caption">Capability radar — live system scan</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="certifications">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Journey &amp; certifications</div>
+            <h2>Learning in public, building under pressure.</h2>
+          </div>
+          <p>Hackathons, competitions, and certifications keep me moving beyond coursework and into real execution.</p>
+        </div>
+
+        <div class="vtimeline">
+          <div class="vt-item reveal">
+            <div class="vt-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="vt-date">2009 - 2020</div>
+              <h3>Dharmapala Vidyalaya</h3>
+              <p>Built a strong academic foundation and completed Ordinary Level examinations with strong results.</p>
+            </div>
+          </div>
+          <div class="vt-item reveal">
+            <div class="vt-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="vt-date">2020 - 2022</div>
+              <h3>Advanced Level Science</h3>
+              <p>Studied Combined Mathematics, Physics, and Chemistry, shaping my analytical thinking.</p>
+            </div>
+          </div>
+          <div class="vt-item reveal">
+            <div class="vt-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="vt-date">2025 - Present</div>
+              <h3>BSc Computer Science</h3>
+              <p>Currently studying software engineering, app development, and computer science fundamentals.</p>
+            </div>
+          </div>
+          <div class="vt-item reveal">
+            <div class="vt-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="vt-date">NASA Space Apps</div>
+              <h3>Global hackathon participant</h3>
+              <p>Worked in a challenge environment where ideas needed fast structure and practical execution.</p>
+            </div>
+          </div>
+          <div class="vt-item reveal">
+            <div class="vt-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="vt-date">CyberQuest 2026</div>
+              <h3>Finalist</h3>
+              <p>Competed in a cybersecurity-focused environment that tested technical thinking and discipline.</p>
+            </div>
+          </div>
+          <div class="vt-item reveal">
+            <div class="vt-card hud-card corner-brackets">
+              <span class="cb"></span>
+              <div class="vt-date">Learning track</div>
+              <h3>Python and automation</h3>
+              <p>Completed learning paths in Python, data science, automation, and advanced programming concepts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="achievements">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Achievements &amp; certifications</div>
+            <h2>Verified credentials, real milestones.</h2>
+          </div>
+          <p>Certificates earned in global challenges and competitions — view the originals directly.</p>
+        </div>
+
+        <div class="certs-grid">
+          <article class="cert-card hud-card corner-brackets reveal">
+            <span class="cb"></span>
+            <div class="cert-media">
+              <img src="Images/certificates/nasa-preview.png" alt="NASA International Space Apps Challenge 2025 certificate preview" loading="lazy" />
+            </div>
+            <div class="cert-body">
+              <div class="cert-award">Galactic Problem Solver</div>
+              <h3>NASA International Space Apps Challenge 2025</h3>
+              <div class="cert-date">October 4–5, 2025</div>
+              <a class="cert-btn" href="Images/certificates/nasa-space-apps-certificate.pdf" target="_blank" rel="noopener">VIEW CERTIFICATE</a>
+            </div>
+          </article>
+
+          <article class="cert-card hud-card corner-brackets reveal">
+            <span class="cb"></span>
+            <div class="cert-media">
+              <img src="Images/certificates/ieeextreme-preview.png" alt="IEEEXtreme 19.0 Programming Competition certificate preview" loading="lazy" />
+            </div>
+            <div class="cert-body">
+              <div class="cert-award">Certificate of Participation</div>
+              <h3>IEEEXtreme 19.0 Programming Competition</h3>
+              <div class="cert-date">25 October 2025</div>
+              <a class="cert-btn" href="Images/certificates/ieeextreme-certificate.pdf" target="_blank" rel="noopener">VIEW CERTIFICATE</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <div class="contact-card hud-card corner-brackets reveal">
+          <span class="cb"></span>
+          <div class="contact-info">
+            <div class="eyebrow">Contact</div>
+            <h2>Let’s build something sharp.</h2>
+            <p>
+              I am open to internships, junior developer roles, collaborations, and meaningful student projects. Send a
+              message and I will get back to you.
+            </p>
+            <div class="contact-links">
+              <a class="contact-link" href="mailto:janinduekanayaka@gmail.com"><span class="contact-main"><img class="inv" src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/gmail.svg" alt="" /> Email</span> <span>janinduekanayaka@gmail.com</span></a>
+              <a class="contact-link" href="https://github.com/Janindu-Ekanayake" target="_blank" rel="noopener"><span class="contact-main"><img class="inv" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="" /> GitHub</span> <span>Janindu-Ekanayake</span></a>
+              <a class="contact-link" href="https://linkedin.com/in/janinduekanayake" target="_blank" rel="noopener"><span class="contact-main"><img class="inv" src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/linkedin.svg" alt="" /> LinkedIn</span> <span>janinduekanayake</span></a>
+            </div>
+          </div>
+          <div class="terminal">
+            <div class="terminal-bar" aria-hidden="true">
+              <i></i><i></i><i></i>
+              <span>secure_channel // message.exe</span>
+            </div>
+            <form class="contact-form" id="contact-form">
+              <div>
+                <label for="cf-name">Identify</label>
+                <input id="cf-name" type="text" name="name" placeholder="Your name" required />
+              </div>
+              <div>
+                <label for="cf-email">Channel</label>
+                <input id="cf-email" type="email" name="email" placeholder="Your email" required />
+              </div>
+              <div>
+                <label for="cf-message">Transmission</label>
+                <textarea id="cf-message" name="message" placeholder="Tell me what you want to build..." required></textarea>
+              </div>
+              <button class="btn-primary send-btn" type="submit">SEND MESSAGE</button>
+              <div class="form-note" id="form-note">Message demo submitted. Connect this to a backend or form service when deploying.</div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">Designed and built for Janindu Ekanayake.</div>
+    </footer>
+  </div>
+
+  <script>
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = () => window.innerWidth < 760;
+
+    /* ---- sidebar scroll spy ---- */
+    const sideLinks = document.querySelectorAll('.side-links a');
+    const spyObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        sideLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('header[id], section[id]').forEach(el => spyObserver.observe(el));
+
+    /* ---- typewriter ---- */
+    const phrases = ['Flutter Developer', 'Web Interface Builder', 'Firebase App Maker', 'Problem Solver'];
+    const tw = document.getElementById('typewriter');
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+
+    function typeLoop() {
+      const phrase = phrases[phraseIndex];
+      tw.textContent = deleting ? phrase.slice(0, charIndex - 1) : phrase.slice(0, charIndex + 1);
+      charIndex += deleting ? -1 : 1;
+
+      if (!deleting && charIndex === phrase.length) {
+        deleting = true;
+        setTimeout(typeLoop, 1350);
+        return;
+      }
+
+      if (deleting && charIndex === 0) {
+        deleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+      }
+
+      setTimeout(typeLoop, deleting ? 42 : 78);
+    }
+    typeLoop();
+
+    /* ---- scroll reveal ---- */
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ---- animated skill bars ---- */
+    const barsObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.querySelectorAll('.bar-fill').forEach(fill => {
+          fill.style.width = fill.dataset.value + '%';
+        });
+        barsObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.4 });
+    barsObserver.observe(document.getElementById('skill-bars'));
+
+    /* ---- contact form (demo) ---- */
+    const form = document.getElementById('contact-form');
+    const formNote = document.getElementById('form-note');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      form.reset();
+      formNote.style.display = 'block';
+      setTimeout(() => formNote.style.display = 'none', 5000);
+    });
+
+    /* ---- pointer parallax shared state ---- */
+    let pointerX = 0;
+    let pointerY = 0;
+    window.addEventListener('pointermove', event => {
+      pointerX = event.clientX / window.innerWidth - 0.5;
+      pointerY = event.clientY / window.innerHeight - 0.5;
+    }, { passive: true });
+
+    /* ---- Vanilla Tilt on project cards (desktop only) ---- */
+    window.addEventListener('load', () => {
+      if (window.VanillaTilt && !isMobile() && !reduceMotion) {
+        VanillaTilt.init(document.querySelectorAll('.project-card[data-tilt]'), {
+          max: 9,
+          speed: 600,
+          glare: true,
+          'max-glare': 0.16,
+          perspective: 1100,
+          gyroscope: false
+        });
+        VanillaTilt.init(document.querySelectorAll('.hero-cards .info-card'), {
+          max: 6,
+          speed: 450,
+          glare: false,
+          perspective: 900,
+          gyroscope: false
+        });
+      }
+    });
+
+    /* ---- layered hero parallax (frame, badges, and cards drift at different speeds) ---- */
+    (function heroParallax() {
+      if (reduceMotion || !window.matchMedia('(hover: hover)').matches) return;
+      const hero = document.getElementById('home');
+      const layers = [
+        { el: document.querySelector('.holo-frame'), fx: 10, fy: 8 },
+        { el: document.querySelector('.holo-badges'), fx: 22, fy: 16 },
+        { el: document.querySelector('.hero-cards.left'), fx: -13, fy: -9 },
+        { el: document.querySelector('.hero-cards.right'), fx: -13, fy: -9 }
+      ].filter(layer => layer.el);
+      if (!hero || !layers.length) return;
+
+      let cx = 0;
+      let cy = 0;
+      function tick() {
+        cx += (pointerX - cx) * 0.06;
+        cy += (pointerY - cy) * 0.06;
+        const rect = hero.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight) {
+          for (const layer of layers) {
+            layer.el.style.transform =
+              `translate3d(${(cx * layer.fx).toFixed(2)}px, ${(cy * layer.fy).toFixed(2)}px, 0)`;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    /* ---- radar chart ---- */
+    (function radarChart() {
+      const canvas = document.getElementById('radar-chart');
+      const ctx = canvas.getContext('2d');
+      const axes = [
+        { label: 'Mobile', value: 0.92 },
+        { label: 'Frontend', value: 0.88 },
+        { label: 'Backend', value: 0.82 },
+        { label: 'Databases', value: 0.78 },
+        { label: 'UI / UX', value: 0.86 },
+        { label: 'Workflow', value: 0.84 }
+      ];
+      const size = 420;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 150;
+      let progress = 0;
+      let started = false;
+
+      function draw(p) {
+        ctx.clearRect(0, 0, size, size);
+        const n = axes.length;
+
+        for (let ring = 1; ring <= 4; ring++) {
+          ctx.beginPath();
+          for (let i = 0; i <= n; i++) {
+            const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+            const r = (maxR * ring) / 4;
+            const x = cx + Math.cos(angle) * r;
+            const y = cy + Math.sin(angle) * r;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(0, 170, 255, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < n; i++) {
+          const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(angle) * maxR, cy + Math.sin(angle) * maxR);
+          ctx.strokeStyle = 'rgba(0, 170, 255, 0.22)';
+          ctx.stroke();
+
+          const lx = cx + Math.cos(angle) * (maxR + 30);
+          const ly = cy + Math.sin(angle) * (maxR + 30);
+          ctx.fillStyle = '#93a7c4';
+          ctx.font = '700 12px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(axes[i].label, lx, ly);
+        }
+
+        ctx.beginPath();
+        for (let i = 0; i <= n; i++) {
+          const axis = axes[i % n];
+          const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+          const r = maxR * axis.value * p;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(0, 212, 255, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0, 255, 204, 0.9)';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = 'rgba(0, 212, 255, 0.8)';
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        for (let i = 0; i < n; i++) {
+          const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+          const r = maxR * axes[i].value * p;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#00ffcc';
+          ctx.fill();
+        }
+      }
+
+      function animateRadar() {
+        progress = Math.min(progress + 0.025, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        draw(eased);
+        if (progress < 1) requestAnimationFrame(animateRadar);
+      }
+
+      const radarObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !started) {
+            started = true;
+            reduceMotion ? draw(1) : animateRadar();
+            radarObserver.unobserve(canvas);
+          }
+        });
+      }, { threshold: 0.3 });
+      radarObserver.observe(canvas);
+    })();
+
+    /* ---- particle node network ---- */
+    (function particleNetwork() {
+      const canvas = document.getElementById('net-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height, nodes;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+      function build() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.min(isMobile() ? 38 : 80, Math.floor((width * height) / 18000));
+        nodes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: (Math.random() - 0.5) * 0.32
+        }));
+      }
+      build();
+      window.addEventListener('resize', build, { passive: true });
+
+      const LINK_DIST = 140;
+
+      function step() {
+        if (!document.hidden) {
+          ctx.clearRect(0, 0, width, height);
+
+          for (const node of nodes) {
+            node.x += node.vx;
+            node.y += node.vy;
+            if (node.x < 0 || node.x > width) node.vx *= -1;
+            if (node.y < 0 || node.y > height) node.vy *= -1;
+          }
+
+          ctx.lineWidth = 1;
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              const dx = a.x - b.x;
+              const dy = a.y - b.y;
+              const dist = dx * dx + dy * dy;
+              if (dist < LINK_DIST * LINK_DIST) {
+                const alpha = (1 - Math.sqrt(dist) / LINK_DIST) * 0.22;
+                ctx.strokeStyle = `rgba(0, 170, 255, ${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+            ctx.fillStyle = 'rgba(0, 212, 255, 0.55)';
+            ctx.fillRect(a.x - 1, a.y - 1, 2, 2);
+          }
+        }
+        if (!reduceMotion) requestAnimationFrame(step);
+      }
+      reduceMotion ? step() : requestAnimationFrame(step);
+    })();
+
+    /* ---- Three.js floating wireframe shapes + cinematic entrance ---- */
+    (function threeScene() {
+      const canvas = document.getElementById('bg3d');
+      if (!window.THREE || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 120);
+      camera.position.set(0, 0, reduceMotion ? 18 : 46);
+
+      const blue = new THREE.Color(0x00aaff);
+      const teal = new THREE.Color(0x00d4ff);
+      const cyan = new THREE.Color(0x00ffcc);
+      const deep = new THREE.Color(0x0066cc);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      function wireMesh(geometry, color, opacity) {
+        return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+          color,
+          wireframe: true,
+          transparent: true,
+          opacity
+        }));
+      }
+
+      const shapes = [];
+      const defs = [
+        { geo: new THREE.IcosahedronGeometry(3.4, 0), color: blue, opacity: 0.3, pos: [-10, 3.5, -6], spin: 0.0018 },
+        { geo: new THREE.OctahedronGeometry(2.6, 0), color: cyan, opacity: 0.28, pos: [10.5, -3, -8], spin: 0.0023 },
+        { geo: new THREE.IcosahedronGeometry(2, 0), color: teal, opacity: 0.26, pos: [8, 5, -14], spin: 0.0027 },
+        { geo: new THREE.OctahedronGeometry(1.7, 0), color: deep, opacity: 0.34, pos: [-8.5, -5, -12], spin: 0.0021 },
+        { geo: new THREE.TetrahedronGeometry(1.4, 0), color: teal, opacity: 0.3, pos: [0, 7.5, -16], spin: 0.0031 },
+        { geo: new THREE.IcosahedronGeometry(1.2, 0), color: cyan, opacity: 0.24, pos: [-3.5, -7.5, -10], spin: 0.0026 }
+      ];
+      defs.forEach((def, index) => {
+        const mesh = wireMesh(def.geo, def.color, def.opacity);
+        mesh.position.set(def.pos[0], def.pos[1], def.pos[2]);
+        mesh.rotation.set(index * 0.7, index * 1.1, index * 0.4);
+        mesh.userData.spin = def.spin;
+        mesh.userData.floatOffset = index * 1.3;
+        shapes.push(mesh);
+        group.add(mesh);
+      });
+
+      const starCount = isMobile() ? 280 : 600;
+      const starPositions = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPositions[i * 3] = (Math.random() - 0.5) * 70;
+        starPositions[i * 3 + 1] = (Math.random() - 0.5) * 42;
+        starPositions[i * 3 + 2] = -10 - Math.random() * 60;
+      }
+      const starGeometry = new THREE.BufferGeometry();
+      starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+      const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({
+        color: teal,
+        size: 0.07,
+        transparent: true,
+        opacity: 0.6,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      scene.add(stars);
+
+      function resize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      window.addEventListener('resize', resize, { passive: true });
+
+      const clock = new THREE.Clock();
+      const TARGET_Z = 18;
+
+      function animate() {
+        const t = clock.getElapsedTime();
+
+        /* cinematic zoom-in entrance, then settle into pointer parallax */
+        camera.position.z += (TARGET_Z - camera.position.z) * 0.028;
+        camera.position.x += (pointerX * 2.2 - camera.position.x) * 0.04;
+        camera.position.y += (-pointerY * 1.6 - camera.position.y) * 0.04;
+        camera.lookAt(0, 0, -8);
+
+        shapes.forEach(mesh => {
+          mesh.rotation.x += mesh.userData.spin;
+          mesh.rotation.y += mesh.userData.spin * 1.4;
+          mesh.position.y += Math.sin(t * 0.55 + mesh.userData.floatOffset) * 0.0035;
+        });
+        group.rotation.y = Math.sin(t * 0.07) * 0.1;
+        stars.rotation.y = t * 0.008;
+
+        if (!document.hidden) renderer.render(scene, camera);
+        if (!reduceMotion) requestAnimationFrame(animate);
+      }
+
+      if (reduceMotion) {
+        renderer.render(scene, camera);
+      } else {
+        animate();
+      }
+    })();
+  </script>
+</body>
+
+</html>
